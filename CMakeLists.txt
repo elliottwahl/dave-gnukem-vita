@@ -9,9 +9,14 @@ if (NOT DEFINED CMAKE_TOOLCHAIN_FILE)
 endif()
 
 project(dave_gnukem_vita)
+include("${VITASDK}/share/vita.cmake")
 
 find_package(SDL2 REQUIRED)
 find_package(SDL2_mixer REQUIRED)
+
+set(VITA_APP_NAME "Dave Gnukem")
+set(VITA_TITLEID "DG0000001")
+set(VITA_VERSION "00.01")
 
 set(CMAKE_CXX_STANDARD 14)
 
@@ -69,4 +74,10 @@ add_executable(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     SDL2_mixer::SDL2_mixer-static
     SDL2::SDL2
+)
+
+vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
+vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
+    VERSION ${VITA_VERSION}
+    NAME ${VITA_APP_NAME}
 )
