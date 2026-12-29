@@ -279,8 +279,13 @@ bool djGraphicsSystem::GraphInit( bool bFullScreen, int iWidth, int iHeight, int
 					nForceScale=nMultiple*2;
 				nMultiple = nForceScale;
 			}
-			iWidth *= nMultiple;
-			iHeight *= nMultiple;
+			#ifdef __vita__
+				iWidth = max_w;
+				iHeight = max_h;
+			#else
+				iWidth *= nMultiple;
+				iHeight *= nMultiple;
+			#endif
 		}
 		djLog::LogFormatStr( "GraphInit(): DisplayResolution(%d,%d).\n", max_w, max_h );
 	}

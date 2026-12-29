@@ -133,7 +133,19 @@ djVisual* djgOpenVisual( const char *vistype, int w, int h, int bpp, bool bBackb
 		SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
 		pVis->pSurface = SDL_CreateRGBSurface(0, CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H, bpp,
 			0, 0, 0, 0);
-		pVis->pTexture = SDL_CreateTextureFromSurface(pVis->pRenderer, pVis->pSurface);
+		pVis->pTexture = SDL_CreateTexture(pVis->pRenderer, pVis->pSurface->format->format, SDL_TEXTUREACCESS_STREAMING,
+			CFG_APPLICATION_RENDER_RES_W, CFG_APPLICATION_RENDER_RES_H);
+		Uint32 textureFormat;
+		int Result = SDL_QueryTexture(pVis->pTexture, &textureFormat, nullptr, nullptr, nullptr);
+		if (Result != 0)
+		{
+			djLog::LogStr("Failed to query pTexture!\n");
+		}
+		else
+		{
+			Uint32 textureBitCount = SDL_BITSPERPIXEL(textureFormat);
+			djLog::LogFormatStr("pTexture bits per pixel: %u\n", textureBitCount);
+		}
 		// to check/merge emsdk-build changes ->
 		//// 			pVis->pSurface = SDL_DisplayFormat(pSurface); =>
 		//			pVis->pSurface = SDL_DisplayFormatAlpha(pSurface);
