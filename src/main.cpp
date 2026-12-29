@@ -86,6 +86,7 @@ Copyright (C) 1995-2025 David Joffe
 
 int  DaveStartup(bool bFullScreen, bool b640, const std::map< std::string, std::string >& Parameters);	// Application initialization
 void DaveCleanup();					// Application cleanup
+void mainCleanup();
 
 
 #ifdef __OS2__
@@ -233,10 +234,10 @@ int main ( int argc, char** argv )
 	// Enter main menu
 	DoMainMenu();
 
-	// Cleanup
-	//DaveCleanup();
-
-	//SYS_Debug ( "\n" );
+	// Cleanup, skip if game running in browser since Emscripten prevents execution after loop starts
+	#ifndef __EMSCRIPTEN__
+		mainCleanup();
+	#endif
 
 	return 0;
 }
@@ -516,7 +517,11 @@ int DaveStartup(bool bFullScreen, bool b640, const std::map< std::string, std::s
 
 	djFontInit();					// Initialize main font [dj2022-11]
 
-	djSDLInit();					// Initialize SDL2 [dj2022-11 refactoring a bit to have possible live in-game fullscreen toggle support]
+	bool Result = djSDLInit();					// Initialize SDL2 [dj2022-11 refactoring a bit to have possible live in-game fullscreen toggle support]
+	if (Result == false)
+	{
+		return 1;
+	}
 
 	//-- Initialize graphics
 	//

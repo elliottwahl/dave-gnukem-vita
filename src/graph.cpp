@@ -51,6 +51,8 @@ Copyright (C) 1998-2024 David Joffe
 
 #include "djutf8.h"// For GraphDrawStringUTF8 (dj2023-11) for utf8 iterate
 
+static SDL_GameController* GameController = nullptr;
+
 djImage *g_pFont8x8=NULL;
 djImage* djDefaultFont()
 {
@@ -202,7 +204,45 @@ void djGraphicsSystem::ToggleFullscreen()
 bool djSDLInit()
 {
 	// Initialize graphics library
-	SDL_Init(SDL_INIT_VIDEO);
+	int Result = SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER);
+	if (Result != 0)
+	{
+		djLog::LogFormatStr("Failed to initialize SDL subsystem(s)!: %s\n", SDL_GetError());
+		return false;
+	}
+
+	Result = SDL_NumJoysticks();
+	if (Result < 0)
+	{
+		djLog::LogFormatStr("Failed to get number of joysticks connected!: %s\n", SDL_GetError());
+	}
+	else
+	{
+		djLog::LogFormatStr("%d joystick(s) found!\n", Result);
+	}
+
+	if (Result >= 1)
+	{
+		SDL_bool IsGameController = SDL_IsGameController(0);
+		if (IsGameController == SDL_FALSE)
+		{
+			djLog::LogStr("Game controller 0 not supported!\n");
+		}
+		else
+		{
+			djLog::LogStr("Game controller 0 supported!\n");
+
+			GameController = SDL_GameControllerOpen(0);
+			if (!GameController)
+			{
+				djLog::LogFormatStr("Failed to open game controller 0!: %s\n", SDL_GetError());
+			}
+			else
+			{
+				djLog::LogStr("Successfully opened game controller 0!\n");
+			}
+		}
+	}
 
 #ifdef djUSE_SDLIMAGE//dj2023-02
 	// Initialize SDL_image for PNG loading
@@ -224,7 +264,11 @@ bool djSDLDone()
 #ifdef djUSE_SDLIMAGE
 	IMG_Quit();
 #endif
-
+	if (GameController)
+	{
+		SDL_GameControllerClose(GameController);
+		GameController = nullptr;
+	}
 	SDL_Quit();
 	return true;
 }

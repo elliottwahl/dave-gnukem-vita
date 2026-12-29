@@ -549,6 +549,25 @@ int do_menu( CMenu *pMenu )
 				bmenurunning=0;
 				option = -1;//Exit
 				break;
+			case SDL_CONTROLLERBUTTONDOWN:
+				if (Event.cbutton.button == SDL_CONTROLLER_BUTTON_DPAD_DOWN)
+				{
+					menu_move( pMenu, option, 1, *szCursor, iFirstSelectable, iLastSelectable);
+				}
+				else if (Event.cbutton.button == SDL_CONTROLLER_BUTTON_DPAD_UP)
+				{
+					menu_move( pMenu, option, -1, *szCursor, iFirstSelectable, iLastSelectable);
+				}
+				else if (Event.cbutton.button == SDL_CONTROLLER_BUTTON_A)
+				{
+					bmenurunning = 0;
+				}
+				else if (Event.cbutton.button == SDL_CONTROLLER_BUTTON_B)
+				{
+					option = -1;
+					bmenurunning = 0;
+				}
+				break;
 			}
 		}
 		djiPollEnd();
