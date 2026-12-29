@@ -143,6 +143,8 @@ std::string djGetFolderUserSettings()
 #ifdef WIN32
 	std::string s = getenv("APPDATA");
 	djAppendPathS(s, "DaveGnukem");
+#elif __vita__
+	std::string s = "ux0:/data/dave_gnukem";
 #else
 	std::string s = getenv("HOME");
 	djAppendPathS(s, ".gnukem");//?

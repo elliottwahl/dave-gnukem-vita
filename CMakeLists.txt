@@ -76,8 +76,13 @@ target_link_libraries(${PROJECT_NAME}
     SDL2::SDL2
 )
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE DATA_DIR="app0:/data")
+
+file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/data" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}" PATTERN ".*" EXCLUDE)
+
 vita_create_self(${PROJECT_NAME}.self ${PROJECT_NAME})
 vita_create_vpk(${PROJECT_NAME}.vpk ${VITA_TITLEID} ${PROJECT_NAME}.self
     VERSION ${VITA_VERSION}
     NAME ${VITA_APP_NAME}
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/data" "data"
 )
